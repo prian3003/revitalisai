@@ -1,70 +1,194 @@
-# Getting Started with Create React App
+# Dashboard Revitalisasi Sekolah Indonesia
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Interactive dashboard for visualizing Indonesian school revitalization program data with maps, charts, and province-based filtering.
 
-## Available Scripts
+## Tech Stack
 
-In the project directory, you can run:
+**Frontend**
+- React 18 with TypeScript
+- Recharts for data visualization
+- React Leaflet for interactive maps
+- Axios for API calls
 
-### `npm start`
+**Backend**
+- Node.js + Express.js
+- MongoDB with Mongoose ODM
+- RESTful API
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Prerequisites
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Make sure you have these installed:
+- Node.js (v14+)
+- MongoDB (v4.4+)
+- npm or yarn
 
-### `npm test`
+## Setup Instructions
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 1. Install MongoDB
 
-### `npm run build`
+If you don't have MongoDB yet:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+**macOS:**
+```bash
+brew tap mongodb/brew
+brew install mongodb-community
+brew services start mongodb-community
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+**Windows/Linux:**
+Download from https://www.mongodb.com/try/download/community
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 2. Install Dependencies
 
-### `npm run eject`
+```bash
+# Frontend dependencies
+npm install
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+# Backend dependencies
+cd backend
+npm install
+cd ..
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 3. Configure and Start Backend
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+cd backend
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+# Copy environment template
+cp .env.example .env
 
-## Learn More
+# Import data into MongoDB (2056 records)
+npm run seed
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+# Start backend server
+npm start
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Backend runs on http://localhost:3001
 
-### Code Splitting
+### 4. Start Frontend
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+In a new terminal:
 
-### Analyzing the Bundle Size
+```bash
+npm start
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Frontend runs on http://localhost:3000
 
-### Making a Progressive Web App
+## Project Structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+```
+revitalisasi/
+├── backend/
+│   ├── controllers/      # Route handlers
+│   ├── models/          # Mongoose schemas
+│   ├── routes/          # API endpoints
+│   ├── data/            # Seed data (JSON)
+│   ├── seed.js          # Database import script
+│   └── server.js        # Express app
+├── src/
+│   ├── components/      # React components
+│   ├── services/        # API layer
+│   ├── types/           # TypeScript interfaces
+│   └── App.tsx
+└── public/
+```
 
-### Advanced Configuration
+## Features
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- Interactive map with clickable province markers
+- Dynamic charts (bar, pie, composed)
+- Filter data by province
+- Modal view for kabupaten details
+- Responsive design
+- Collapsible sidebar navigation
 
-### Deployment
+## ORM Implementation
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Using Mongoose ODM with:
+- Schema validation and custom error messages
+- Database indexes for query performance
+- Virtual properties (computed fields)
+- Static methods for reusable queries
+- Instance methods for document operations
+- Automatic timestamps
 
-### `npm run build` fails to minify
+See `backend/models/Revitalisasi.js` for implementation details.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## API Endpoints
+
+```
+GET  /api/revitalisasi                                    - All data
+GET  /api/revitalisasi/summary/national                   - National summary
+GET  /api/revitalisasi/summary/province                   - Province summary
+GET  /api/revitalisasi/province/:provinsi                 - Data by province
+GET  /api/revitalisasi/province/:provinsi/kabupaten/:kab  - Data by kabupaten
+GET  /api/health                                          - Health check
+```
+
+## Available Commands
+
+**Frontend:**
+- `npm start` - Development server
+- `npm run build` - Production build
+- `npm test` - Run tests
+
+**Backend:**
+- `npm start` - Start server
+- `npm run dev` - Start with nodemon
+- `npm run seed` - Import data (skips if exists)
+- `npm run seed:force` - Force re-import
+
+## Database Schema
+
+```javascript
+{
+  provinsi: String,
+  kabupaten_kota: String,
+  jenjang: String,  // PAUD, SD, SMP, SMA
+  bentuk_pendidikan: String,
+  banyak_sekolah_akan_direvitalisasi: Number,
+  anggaran: Number,
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+## Testing
+
+Verify backend is running:
+```bash
+curl http://localhost:3001/api/health
+```
+
+Check data loaded:
+```bash
+curl http://localhost:3001/api/revitalisasi | head -20
+```
+
+## Production Build
+
+```bash
+npm run build
+npx serve -s build
+```
+
+## Troubleshooting
+
+**MongoDB not connecting:**
+- Check MongoDB is running: `brew services list` (macOS)
+- Verify MONGODB_URI in `backend/.env`
+
+**Port conflict:**
+- Frontend: Set PORT in root `.env`
+- Backend: Set PORT in `backend/.env`
+
+**Data not loading:**
+- Run `npm run seed:force` to re-import
+- Check `backend/data/revitalisasi.json` exists
+
+## Notes
+
+Built as a take-home test demonstrating full-stack development with React, TypeScript, Node.js, Express, and MongoDB. Includes data visualization, interactive maps, and proper API architecture with ORM patterns.
