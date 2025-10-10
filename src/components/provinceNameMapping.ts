@@ -1,0 +1,45 @@
+export const provinceNameMapping: { [key: string]: string } = {
+  'Aceh': 'ACEH',
+  'Sumatera Utara': 'SUMATERA UTARA',
+  'Sumatera Barat': 'SUMATERA BARAT',
+  'Riau': 'RIAU',
+  'Jambi': 'JAMBI',
+  'Sumatera Selatan': 'SUMATERA SELATAN',
+  'Bengkulu': 'BENGKULU',
+  'Lampung': 'LAMPUNG',
+  'Kepulauan Bangka Belitung': 'KEPULAUAN BANGKA BELITUNG',
+  'Kepulauan Riau': 'KEPULAUAN RIAU',
+  'DKI Jakarta': 'DKI JAKARTA',
+  'Jawa Barat': 'JAWA BARAT',
+  'Jawa Tengah': 'JAWA TENGAH',
+  'Daerah Istimewa Yogyakarta': 'DAERAH ISTIMEWA YOGYAKARTA',
+  'Jawa Timur': 'JAWA TIMUR',
+  'Banten': 'BANTEN',
+  'Bali': 'BALI',
+  'Nusa Tenggara Barat': 'NUSA TENGGARA BARAT',
+  'Nusa Tenggara Timur': 'NUSA TENGGARA TIMUR',
+  'Kalimantan Barat': 'KALIMANTAN BARAT',
+  'Kalimantan Tengah': 'KALIMANTAN TENGAH',
+  'Kalimantan Selatan': 'KALIMANTAN SELATAN',
+  'Kalimantan Timur': 'KALIMANTAN TIMUR',
+  'Kalimantan Utara': 'KALIMANTAN UTARA',
+  'Sulawesi Utara': 'SULAWESI UTARA',
+  'Sulawesi Tengah': 'SULAWESI TENGAH',
+  'Sulawesi Selatan': 'SULAWESI SELATAN',
+  'Sulawesi Tenggara': 'SULAWESI TENGGARA',
+  'Gorontalo': 'GORONTALO',
+  'Sulawesi Barat': 'SULAWESI BARAT',
+  'Maluku': 'MALUKU',
+  'Maluku Utara': 'MALUKU UTARA',
+  'Papua': 'PAPUA',
+  'Papua Barat': 'PAPUA BARAT',
+  'Papua Selatan': 'PAPUA SELATAN',
+  'Papua Tengah': 'PAPUA TENGAH',
+  'Papua Pegunungan': 'PAPUA PEGUNUNGAN',
+  'Papua Barat Daya': 'PAPUA BARAT DAYA'
+};
+
+// Reverse mapping
+export const reverseProvinceMapping: { [key: string]: string } = Object.fromEntries(
+  Object.entries(provinceNameMapping).map(([k, v]) => [v, k])
+);

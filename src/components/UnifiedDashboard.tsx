@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Tooltip } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON } from 'react-leaflet';
 import { PieChart, Pie, Cell, Tooltip as ChartTooltip, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Legend, BarChart } from 'recharts';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { provinceCoordinates } from './provinceCoordinates';
+import { provinceNameMapping } from './provinceNameMapping';
 import { RevitalisasiData } from '../types';
 import { revitalisasiApi } from '../services/api';
+import provinceGeoJSON from '../data/indonesia-provinces.json';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -446,49 +447,82 @@ const UnifiedDashboard: React.FC = () => {
           <div style={{ height: '400px', minHeight: '300px', borderRadius: '8px', overflow: 'hidden', border: '1px solid #e5e7eb', position: 'relative', zIndex: 1 }}>
             <MapContainer center={[-2.5, 118]} zoom={5} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
               <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-              {provinceData.map((province) => {
-                const coords = provinceCoordinates[province.provinsi];
-                if (!coords) return null;
+              <GeoJSON
+                data={provinceGeoJSON as any}
+                style={(feature) => {
+                  const provinceName = feature?.properties?.PROVINSI;
+                  const mappedName = provinceNameMapping[provinceName];
+                  const provinceInfo = provinceData.find(p => p.provinsi === mappedName);
+                  const totalSchools = provinceInfo?.total_sekolah || 0;
 
-                return (
-                  <CircleMarker
-                    key={province.provinsi}
-                    center={[coords[0], coords[1]]}
-                    radius={getMarkerSize(province.total_sekolah)}
-                    fillColor={getProvinceColor(province.total_sekolah)}
-                    color="white"
-                    weight={2}
-                    opacity={1}
-                    fillOpacity={0.8}
-                    eventHandlers={{
-                      click: () => setSelectedProvince(province.provinsi),
-                    }}
-                  >
-                    <Tooltip>{province.provinsi}</Tooltip>
-                  </CircleMarker>
-                );
-              })}
+                  return {
+                    fillColor: getProvinceColor(totalSchools),
+                    weight: 2,
+                    opacity: 1,
+                    color: 'white',
+                    fillOpacity: 0.7
+                  };
+                }}
+                onEachFeature={(feature, layer) => {
+                  const provinceName = feature?.properties?.PROVINSI;
+                  const mappedName = provinceNameMapping[provinceName];
+                  const provinceInfo = provinceData.find(p => p.provinsi === mappedName);
+
+                  // Tooltip
+                  if (mappedName && provinceInfo) {
+                    layer.bindTooltip(`${mappedName}<br/>${provinceInfo.total_sekolah} sekolah`, {
+                      sticky: true
+                    });
+                  }
+
+                  // Hover effect
+                  layer.on({
+                    mouseover: (e) => {
+                      const layer = e.target;
+                      layer.setStyle({
+                        weight: 3,
+                        fillOpacity: 0.9
+                      });
+                    },
+                    mouseout: (e) => {
+                      const layer = e.target;
+                      layer.setStyle({
+                        weight: 2,
+                        fillOpacity: 0.7
+                      });
+                    },
+                    click: () => {
+                      if (mappedName) {
+                        setSelectedProvince(mappedName);
+                      }
+                    }
+                  });
+                }}
+              />
             </MapContainer>
           </div>
 
           <div style={{ marginTop: '15px', padding: '12px', backgroundColor: '#f9fafb', borderRadius: '8px' }}>
+            <div style={{ fontSize: '11px', fontWeight: '600', color: '#6b7280', marginBottom: '8px', textTransform: 'uppercase' }}>
+              
+            </div>
             <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', alignItems: 'center' }}>
               {[
-                { label: '> 200 Sekolah', color: '#1e40af', size: 15 },
-                { label: '100-200 Sekolah', color: '#3b82f6', size: 12 },
-                { label: '50-100 Sekolah', color: '#60a5fa', size: 9 },
-                { label: '< 50 Sekolah', color: '#93c5fd', size: 6 }
+                { label: '> 200 Sekolah', color: '#1e40af' },
+                { label: '100-200 Sekolah', color: '#3b82f6' },
+                { label: '50-100 Sekolah', color: '#60a5fa' },
+                { label: '< 50 Sekolah', color: '#93c5fd' }
               ].map((item, idx) => (
                 <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <div style={{
-                    width: `${item.size * 2}px`,
-                    height: `${item.size * 2}px`,
-                    borderRadius: '50%',
+                    width: '24px',
+                    height: '16px',
                     backgroundColor: item.color,
                     border: '2px solid white',
+                    borderRadius: '3px',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
                   }}></div>
-                  <span style={{ fontSize: '12px', color: '#6b7280' }}>{item.label}</span>
+                  <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>{item.label}</span>
                 </div>
               ))}
             </div>
